@@ -49,6 +49,25 @@
   ],
   "items": [
     {
+      "slug": "rental-manager",
+      "title": "Rental Manager",
+      "category": "SaaS / Rental Management",
+      "description": "A complete management app for apartment and boarding-house landlords. Track every tenant, post monthly bills with water and electricity, see at a glance who owes and who's overdue, and send ready-made rent reminders in one tap (free text/email, or automatic SMS to everyone via a gateway). Each tenant gets a private link to their own balance — they never see anyone else's, with an optional mobile-number lock. Includes a public vacancy page that takes inquiries. Choose what you manage (rooms, units, or both) so the app stays uncluttered. English and Tagalog. Installs as an app on Android, iPhone and Windows. Setup from ₱6,500 with your branding and hosting; ₱500/month for hosting, backups and maintenance.",
+      "price": "from ₱6,500",
+      "status": "live-demo",
+      "preview": "preview.jpg",
+      "tags": [
+        "PHP",
+        "MySQL",
+        "Tenants & Billing",
+        "Auto Reminders",
+        "Private Tenant Portal",
+        "PWA / APK",
+        "English + Tagalog"
+      ],
+      "buyUrl": "mailto:ce.columna404@gmail.com?subject=Rental%20Manager%20for%20my%20rentals"
+    },
+    {
       "slug": "resort-booking",
       "title": "Resort & Pool Booking",
       "category": "SaaS / Resort Booking",
