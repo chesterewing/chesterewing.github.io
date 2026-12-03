@@ -1,0 +1,117 @@
+/* ==========================================================================
+   Rental Manager — clean skin.
+   Loaded LAST, after app/site/admin css. Overrides the "resort luxe" look
+   (Fraunces serif + warm sand/gold) with a crisp, modern, businesslike
+   system: Inter everywhere, cool neutral surfaces, brand-blue accents,
+   sharper cards, and real tables for the data-heavy screens.
+   ========================================================================== */
+
+/* ---------- 1. Font: Inter everywhere, no serif ---------- */
+.site, .admin-body {
+  --serif: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+.site h1, .site h2, .site h3, .site .serif,
+.admin-body h1, .admin-body h2, .admin-body h3, .admin-body .serif,
+.sec-title h3 {
+  font-family: var(--serif);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.site em { font-style: normal; font-weight: 700; }
+/* Numbers read as clean tabular figures, not serif display */
+.admin-body .stat b, .bk-money b, .admin-body .item__date b,
+.stay__price b, .pay__amount, .intro__facts b, .score b,
+.status-hero h2, .tbl .num, .tbl .amt {
+  font-family: var(--serif) !important;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- 2. Admin palette: cool neutral + blue ---------- */
+.admin-body {
+  --ink: #0f172a;
+  --ink-2: #475569;
+  --ink-3: #7b8aa0;
+  --sand: #eef1f6;
+  --sand-2: #e3e8f0;
+  --gold: var(--brand);
+  --gold-soft: color-mix(in srgb, var(--brand) 10%, #fff);
+  --surface: #ffffff;
+  --line: #e2e8f0;
+  --bg: #eef1f6;
+  --brand-soft: color-mix(in srgb, var(--brand) 7%, #fff);
+  --brand-line: color-mix(in srgb, var(--brand) 22%, #fff);
+  --shadow: 0 1px 2px rgb(15 23 42 / .05), 0 4px 16px rgb(15 23 42 / .06);
+  background: var(--bg);
+}
+.admin-body .card { box-shadow: var(--shadow); border-color: var(--line); border-radius: 14px; }
+.admin-body .card--brand { box-shadow: none; }
+.admin-body .item { border-radius: 12px; box-shadow: var(--shadow); }
+.admin-body .item:hover { border-color: var(--brand-line); }
+
+/* sidebar + chrome accents move from gold to brand */
+@media (min-width: 960px) {
+  .admin-body .side .brand__mark { background: var(--brand); color: #fff; }
+  .admin-body .side a.nav[aria-current] { box-shadow: inset 3px 0 0 var(--brand); }
+  .admin-body .side .count { background: var(--brand); color: #fff; }
+  .admin-body .side__foot .btn--primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+}
+.admin-body .tabbar a[aria-current] svg { background: var(--brand-soft); color: var(--brand); }
+/* overdue stat tile: clean amber, not gold */
+.admin-body .stat--alert { background: #fff7ed; border-color: #fdddb3; }
+.admin-body .stat--alert b { color: #b45309; }
+.admin-body .stat { border-radius: 14px; }
+.hello .btn--gold { background: var(--brand); border-color: var(--brand); color: #fff; }
+.hello { border-radius: 18px; }
+.admin-body .item__date { background: var(--sand); border-radius: 10px; }
+
+/* ---------- 3. Site palette: cool neutral + blue ---------- */
+.site {
+  --ink: #0f172a;
+  --ink-2: #475569;
+  --ink-3: #7b8aa0;
+  --sand: #f4f6fa;
+  --sand-2: #e9eef5;
+  --sand-3: #dce4ee;
+  --gold: var(--brand);
+  --surface: #ffffff;
+  --line: #e2e8f0;
+  --brand-soft: color-mix(in srgb, var(--brand) 8%, #fff);
+  --brand-line: color-mix(in srgb, var(--brand) 22%, #fff);
+  --bg: #f4f6fa;
+  background: var(--bg);
+}
+.site .card { border-radius: 14px; }
+.site .stay { border-radius: 14px; }
+/* stronger, cooler hero scrim so white text stays legible over bright photos */
+.site .lux-hero::before { background: linear-gradient(180deg, rgb(12 20 34 / .34) 0%, rgb(12 20 34 / .30) 42%, rgb(12 20 34 / .78) 100%) !important; }
+
+/* ---------- 4. Tables ---------- */
+.tbl-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); }
+.tbl { width: 100%; border-collapse: collapse; font-size: .95rem; min-width: 440px; }
+.tbl thead th {
+  text-align: left; font-size: .7rem; letter-spacing: .07em; text-transform: uppercase;
+  color: var(--ink-3); font-weight: 700; padding: .72rem .9rem;
+  background: var(--sand); border-bottom: 1px solid var(--line); white-space: nowrap;
+}
+.tbl th.num, .tbl td.num, .tbl th.amt, .tbl td.amt { text-align: right; }
+.tbl tbody td { padding: .8rem .9rem; border-bottom: 1px solid var(--line); vertical-align: middle; color: var(--text); }
+.tbl tbody tr:last-child td { border-bottom: 0; }
+.tbl tbody tr.link { cursor: pointer; }
+.tbl tbody tr.link:hover td { background: var(--brand-soft); }
+.tbl .t-name { font-weight: 650; color: var(--text); }
+.tbl .t-sub { display: block; font-size: .82rem; color: var(--ink-3); margin-top: 1px; }
+.tbl .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tbl .amt { font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+.tbl .chev { color: var(--ink-3); width: 18px; }
+.tbl .chev svg { width: 18px; height: 18px; }
+/* badge sits tidily inside a cell */
+.tbl .badge { white-space: nowrap; }
+.table-note { font-size: .82rem; color: var(--ink-3); margin-top: .5rem; }
+
+@media (max-width: 560px) {
+  .tbl { font-size: .9rem; min-width: 380px; }
+  .tbl thead th, .tbl tbody td { padding: .65rem .7rem; }
+  .tbl .hide-xs { display: none; }
+}

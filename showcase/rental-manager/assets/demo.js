@@ -184,7 +184,19 @@
   function renderTenants() {
     var active = state.tenants;
     var b = '<div class="row row--between"><p class="muted">' + active.length + ' tenants</p><a class="btn btn--sm" href="#/owner/tenant-new">' + svg('plus') + ' Add</a></div>';
-    b += active.length ? '<div class="list">' + active.map(tenantRow).join('') + '</div>' : '<div class="card empty">' + svg('users') + '<p>No tenants yet.</p></div>';
+    if (!active.length) { b += '<div class="card empty">' + svg('users') + '<p>No tenants yet.</p></div>'; ownerShell('Tenants', b, null); return; }
+    var rows = active.map(function (t) {
+      var bal = balance(t);
+      var badge = bal > 0 ? '<span class="badge badge--bad">Owes</span>' : bal < 0 ? '<span class="badge badge--ok">Advance</span>' : '<span class="badge badge--ok">Paid up</span>';
+      return '<tr class="link" data-href="#/owner/tenant/' + t.id + '">' +
+        '<td><span class="t-name">' + esc(t.name) + '</span><span class="t-sub">' + esc(t.phone || '—') + '</span></td>' +
+        '<td class="hide-xs">' + esc(unitName(t) || '—') + '</td>' +
+        '<td class="num hide-xs">' + peso(t.rent) + '</td>' +
+        '<td class="amt">' + (bal > 0 ? '<span style="color:var(--bad)">' + peso(bal) + '</span>' : bal < 0 ? peso(-bal) : '—') + '</td>' +
+        '<td>' + badge + '</td><td class="chev">' + svg('next') + '</td></tr>';
+    }).join('');
+    b += '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Tenant</th><th class="hide-xs">' + unitWord(false) + '</th><th class="num hide-xs">Rent</th><th class="amt">Balance</th><th>Status</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    b += '<p class="table-note">Tap a row to open the tenant, record a payment or add a bill.</p>';
     ownerShell('Tenants', b, null);
   }
 
@@ -212,16 +224,18 @@
       '<div class="row mt-2"><input type="text" id="c1l" value="Water" style="flex:1"><input type="number" id="c1a" placeholder="0" style="width:110px"></div>' +
       '<div class="row mt-2"><input type="text" id="c2l" value="Electricity" style="flex:1"><input type="number" id="c2a" placeholder="0" style="width:110px"></div>' +
       '<button class="btn btn--primary btn--block" type="submit">Create bill</button></form></details>';
-    (t.bills || []).slice().sort(function (a, c) { return a.period < c.period ? 1 : -1; }).forEach(function (bl) {
-      var bbal = bl.total - bl.paid;
-      b += '<details class="panel"><summary><span class="grow">' + periodLabel(bl.period) + '<br><span class="subtle" style="font-weight:500">' + peso(bl.total) + (bbal > 0 ? ' · ' + peso(bbal) + ' unpaid' : '') + '</span></span><span class="badge badge--' + statusClass(bl.status) + '">' + cap(bl.status) + '</span></summary>' +
-        '<div class="panel__body"><dl class="dl"><div><dt>Rent</dt><dd>' + peso(bl.rent) + '</dd></div>' +
-        Object.keys(bl.charges).map(function (k) { return '<div><dt>' + esc(k) + '</dt><dd>' + peso(bl.charges[k]) + '</dd></div>'; }).join('') +
-        '<div><dt><b>Total</b></dt><dd><b>' + peso(bl.total) + '</b></dd></div><div><dt>Paid</dt><dd>' + peso(bl.paid) + '</dd></div></dl></div></details>';
-    });
+    var billRows = (t.bills || []).slice().sort(function (a, c) { return a.period < c.period ? 1 : -1; }).map(function (bl) {
+      var items = ['Rent ' + peso(bl.rent)].concat(Object.keys(bl.charges).map(function (k) { return k + ' ' + peso(bl.charges[k]); })).join(' · ');
+      return '<tr><td><span class="t-name">' + periodLabel(bl.period) + '</span><span class="t-sub">' + esc(items) + '</span></td>' +
+        '<td class="amt">' + peso(bl.total) + '</td><td class="amt hide-xs">' + peso(bl.paid) + '</td>' +
+        '<td><span class="badge badge--' + statusClass(bl.status) + '">' + cap(bl.status) + '</span></td></tr>';
+    }).join('');
+    b += (t.bills || []).length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Month</th><th class="amt">Total</th><th class="amt hide-xs">Paid</th><th>Status</th></tr></thead><tbody>' + billRows + '</tbody></table></div>' : '<p class="table-note">No bills yet. Create one above.</p>';
     b += '</section>';
-    if ((t.payments || []).length) b += '<section class="stack"><div class="sec-title"><h3>Payment history</h3></div><div class="list">' +
-      t.payments.slice().reverse().map(function (p) { return '<div class="item" style="cursor:default"><span class="platform__icon">' + svg('wallet') + '</span><span class="item__main"><b>' + peso(p.amount) + '</b><span>' + fmtDate(p.on, 'M j, Y') + ' · ' + esc(cap(p.method)) + (p.note ? ' · ' + esc(p.note) : '') + '</span></span></div>'; }).join('') + '</div></section>';
+    if ((t.payments || []).length) b += '<section class="stack"><div class="sec-title"><h3>Payment history</h3></div>' +
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date</th><th class="amt">Amount</th><th class="hide-xs">Method</th></tr></thead><tbody>' +
+      t.payments.slice().reverse().map(function (p) { return '<tr><td><span class="t-name">' + fmtDate(p.on, 'M j, Y') + '</span>' + (p.note ? '<span class="t-sub">' + esc(p.note) + '</span>' : '') + '</td><td class="amt" style="color:var(--ok)">+' + peso(p.amount) + '</td><td class="hide-xs">' + esc(cap(p.method)) + '</td></tr>'; }).join('') +
+      '</tbody></table></div></section>';
 
     ownerShell(t.name, b, '#/owner/tenants');
     document.getElementById('payform').addEventListener('submit', function (e) {
@@ -264,7 +278,12 @@
       '<div class="stat"><small>Total billed</small><b>' + peso(total) + '</b></div><div class="stat"><small>Collected</small><b>' + peso(coll) + '</b></div>' +
       '<div class="stat"><small>Outstanding</small><b style="color:' + (total - coll > 0 ? 'var(--bad)' : 'inherit') + '">' + peso(total - coll) + '</b></div></div>';
     if (billed < active) b += '<div class="card card--brand stack"><b>Create this month’s bills</b><p class="subtle">' + (active - billed) + ' tenant' + (active - billed > 1 ? 's' : '') + ' not yet billed. This creates a rent-only bill for each — then add utilities per tenant.</p><button class="btn btn--primary btn--block" id="gen">' + svg('wallet') + ' Generate bills</button></div>';
-    b += bills.length ? '<div class="list">' + bills.map(function (x) { var bal = x.b.total - x.b.paid; return '<a class="item" href="#/owner/tenant/' + x.t.id + '"><span class="platform__icon">' + svg('wallet') + '</span><span class="item__main"><b>' + esc(x.t.name) + '</b><span>' + peso(x.b.total) + (bal > 0 ? ' · ' + peso(bal) + ' unpaid' : '') + '</span></span><span class="badge badge--' + statusClass(x.b.status) + '">' + cap(x.b.status) + '</span></a>'; }).join('') + '</div>' : '<div class="card empty">' + svg('wallet') + '<p>No bills yet.</p></div>';
+    if (bills.length) {
+      var brows = bills.map(function (x) { var bal = x.b.total - x.b.paid; return '<tr class="link" data-href="#/owner/tenant/' + x.t.id + '"><td><span class="t-name">' + esc(x.t.name) + '</span><span class="t-sub">' + esc(unitName(x.t)) + '</span></td>' +
+        '<td class="amt">' + peso(x.b.total) + '</td><td class="amt hide-xs">' + (bal > 0 ? '<span style="color:var(--bad)">' + peso(bal) + '</span>' : '—') + '</td>' +
+        '<td><span class="badge badge--' + statusClass(x.b.status) + '">' + cap(x.b.status) + '</span></td><td class="chev">' + svg('next') + '</td></tr>'; }).join('');
+      b += '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Tenant</th><th class="amt">Billed</th><th class="amt hide-xs">Unpaid</th><th>Status</th><th></th></tr></thead><tbody>' + brows + '</tbody></table></div>';
+    } else b += '<div class="card empty">' + svg('wallet') + '<p>No bills yet.</p></div>';
     ownerShell('Billing', b, null);
     var g = document.getElementById('gen'); if (g) g.addEventListener('click', function () {
       var n = 0; state.tenants.forEach(function (t) { if (t.rent > 0 && !(t.bills || []).some(function (x) { return x.period === per; })) { t.bills.push({ period: per, rent: t.rent, charges: {}, total: t.rent, due: per + '-' + String(t.billDay).padStart(2, '0'), paid: 0, status: 'unpaid' }); reconcileT(t); n++; } });
@@ -348,7 +367,7 @@
       '<div class="dl mt-4" style="text-align:left"><div><dt>Monthly rent</dt><dd>' + peso(t.rent) + '</dd></div><div><dt>Deposit held</dt><dd>' + peso(t.deposit) + '</dd></div><div><dt>Total paid</dt><dd>' + peso(totalPaid(t)) + '</dd></div></div></div>';
     if (owes) h += '<div class="card stack"><h3>How to pay</h3><p>GCash: <button type="button" class="copy" data-copy="' + esc(PROP.gcashNumber) + '">' + esc(PROP.gcashNumber) + ' ' + svg('copy') + '</button> <span class="subtle">· ' + esc(PROP.gcashName) + '</span></p></div>';
     if (state.announcements.length) h += '<div class="stack"><h3>Announcements</h3>' + state.announcements.map(function (a) { return '<div class="card" style="padding:1rem 1.2rem"><b>' + (a.pinned ? '📌 ' : '') + esc(a.title) + '</b>' + (a.body ? '<p class="muted small mt-1">' + esc(a.body) + '</p>' : '') + '</div>'; }).join('') + '</div>';
-    if ((t.bills || []).length) h += '<div class="card"><h3>Your bills</h3><div class="list mt-3">' + t.bills.slice().sort(function (a, c) { return a.period < c.period ? 1 : -1; }).map(function (bl) { var bb = bl.total - bl.paid; return '<div class="item" style="cursor:default"><span class="item__main"><b>' + periodLabel(bl.period) + '</b><span>' + peso(bl.total) + (bb > 0 ? ' · ' + peso(bb) + ' unpaid' : '') + '</span></span><span class="badge badge--' + statusClass(bl.status) + '">' + cap(bl.status) + '</span></div>'; }).join('') + '</div></div>';
+    if ((t.bills || []).length) h += '<div class="stack"><h3>Your bills</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Month</th><th class="amt">Total</th><th class="amt hide-xs">Unpaid</th><th>Status</th></tr></thead><tbody>' + t.bills.slice().sort(function (a, c) { return a.period < c.period ? 1 : -1; }).map(function (bl) { var bb = bl.total - bl.paid; return '<tr><td class="t-name">' + periodLabel(bl.period) + '</td><td class="amt">' + peso(bl.total) + '</td><td class="amt hide-xs">' + (bb > 0 ? '<span style="color:var(--bad)">' + peso(bb) + '</span>' : '—') + '</td><td><span class="badge badge--' + statusClass(bl.status) + '">' + cap(bl.status) + '</span></td></tr>'; }).join('') + '</tbody></table></div></div>';
     h += '<details class="panel"><summary>House rules</summary><div class="panel__body"><ul class="rules">' + PROP.rules.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul></div></details>';
     h += '<p class="subtle center small">Keep this page bookmarked to check your balance anytime. Only you can see it.</p></div>' + custFooter();
     app.className = 'demo-stage site'; app.innerHTML = h; scrollTop();
@@ -378,6 +397,7 @@
   function wireZoom() { if (_zoom) return; _zoom = true; document.addEventListener('click', function (e) { var a = e.target.closest('[data-zoom]'); if (!a) return; e.preventDefault(); var box = document.createElement('div'); box.className = 'zoom'; box.innerHTML = '<img src="' + a.getAttribute('href') + '" alt=""><button type="button">×</button>'; box.addEventListener('click', function () { box.remove(); }); document.body.appendChild(box); }); }
   function scrollTop() { window.scrollTo(0, 0); }
   document.addEventListener('click', function (e) {
+    var row = e.target.closest('tr.link[data-href]'); if (row) { location.hash = row.getAttribute('data-href'); return; }
     var c = e.target.closest('[data-copy]'); if (c) { var done = function () { var o = c.innerHTML; c.textContent = 'Copied!'; setTimeout(function () { c.innerHTML = o; }, 1400); }; if (navigator.clipboard) navigator.clipboard.writeText(c.dataset.copy).then(done, done); else done(); return; }
     var s = e.target.closest('[data-share]'); if (s) { var text = (s.dataset.shareText || '') + s.dataset.share; try { if (navigator.share) navigator.share({ text: text }); else navigator.clipboard.writeText(text).then(function () { toast('Link copied. Paste it to your tenant.'); }); } catch (x) {} }
   });
