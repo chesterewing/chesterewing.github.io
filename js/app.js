@@ -826,7 +826,7 @@
      animation it carries real information. */
 
   const HERO_CODE = [
-    ['tok-com',  '// aparri, ph · utc+8'], ['nl'],
+    ['tok-com',  '// cebu city, ph · utc+8'], ['nl'],
     ['tok-key',  'const'], ['sp'], ['tok-prop', 'chester'], ['sp'],
     ['tok-punc', '='], ['sp'], ['tok-punc', '{'], ['nl'],
     ['ind'], ['tok-prop', 'role'], ['tok-punc', ':'], ['sp'],
@@ -834,7 +834,7 @@
     ['ind'], ['tok-prop', 'at'], ['tok-punc', ':'], ['sp'],
     ['tok-str',  "'Cebuanas Encoding Services'"], ['tok-punc', ','], ['nl'],
     ['ind'], ['tok-prop', 'building'], ['tok-punc', ':'], ['sp'],
-    ['tok-str',  "'RocketServe'"], ['tok-punc', ','], ['nl'],
+    ['tok-str',  "'LoyalServe'"], ['tok-punc', ','], ['nl'],
     ['ind'], ['tok-prop', 'stack'], ['tok-punc', ':'], ['sp'], ['tok-punc', '['],
     ['tok-str',  "'node'"], ['tok-punc', ', '], ['tok-str', "'php'"],
     ['tok-punc', ', '], ['tok-str', "'mysql'"], ['tok-punc', '],'], ['nl'],
@@ -963,7 +963,7 @@
           printLines([
             'Chester Ewing Columna',
             'Backend Developer · Computer Engineer',
-            'Aparri, Cagayan Valley, Philippines (UTC+8)',
+            'Cebu City, Philippines (UTC+8)',
           ]);
         },
       },
@@ -972,7 +972,7 @@
         run() {
           printLines([
             'Started as a data encoder at a TV relay station in 2019.',
-            'Now I design REST APIs, auth and database schema for RocketServe',
+            'Now I design REST APIs, auth and database schema for LoyalServe',
             'at Cebuanas Encoding Services.',
             '',
             'Computer Engineering background, which means I ask what things',
@@ -1154,7 +1154,7 @@
     if (ascii) ascii.textContent = BANNER.join('\n');
 
     print('Chester Ewing Columna · Backend Developer', 'out');
-    print('Aparri, Cagayan Valley, PH · Asia/Manila', 'out');
+    print('Cebu City, PH · Asia/Manila', 'out');
     print('');
     print("Type 'help' to list commands. Tab completes, ↑ recalls.", 'ok');
     print('');
@@ -1177,7 +1177,7 @@
       { label: 'Download résumé (PDF)', kind: 'action', href: base + 'assets/chester_ewing_columna_resume.pdf' },
       { label: 'Email Chester',         kind: 'action', href: 'mailto:ce.columna404@gmail.com' },
       { label: 'LinkedIn',  kind: 'link', href: 'https://www.linkedin.com/in/chesterewing/' },
-      { label: 'RocketServe (live)', kind: 'link', href: 'https://rocketserve.app' },
+      { label: 'LoyalServe (live)', kind: 'link', href: 'https://loyalserve.com' },
       { label: 'Toggle theme', kind: 'action', run() {
           const next = (document.documentElement.getAttribute('data-theme') || 'dark') === 'dark' ? 'light' : 'dark';
           document.documentElement.setAttribute('data-theme', next);

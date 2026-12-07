@@ -9,7 +9,7 @@
 /* Bumped for the 2026 rebuild: the old cache held style.css/custom.css/
    custom.js, none of which exist any more. The activate handler below drops
    every cache whose key doesn't start with this version. */
-const CACHE_VERSION = 'cepc-v60';
+const CACHE_VERSION = 'cepc-v61';
 const ASSET_CACHE   = `${CACHE_VERSION}-assets`;
 
 const CORE_ASSETS = [
@@ -180,10 +180,10 @@ async function handleApi(req, url) {
         name: 'Chester Ewing Columna',
         role: 'Backend Developer',
         employer: 'Cebuanas Encoding Services',
-        building: 'RocketServe',
+        building: 'LoyalServe',
         days_in_role: daysSince('2025-11-07'),
         days_in_tech: daysSince('2019-12-01'),
-        location: { city: 'Aparri', region: 'Cagayan Valley', country: 'PH', tz: 'Asia/Manila', utc_offset: '+08:00' },
+        location: { city: 'Cebu City', region: 'Central Visayas', country: 'PH', tz: 'Asia/Manila', utc_offset: '+08:00' },
         open_to_freelance: true,
         contact: { email: 'ce.columna404@gmail.com', linkedin: 'linkedin.com/in/chesterewing' },
       });
@@ -315,8 +315,9 @@ self.addEventListener('fetch', (event) => {
   const isHTML = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
   const isJSON = url.pathname.endsWith('.json');
   const isJSorCSS = /\.(?:js|css)$/.test(url.pathname);
+  const isPDF = url.pathname.endsWith('.pdf');   /* the resume changes: never serve an old copy when online */
 
-  if (isHTML || isJSON || isJSorCSS) {
+  if (isHTML || isJSON || isJSorCSS || isPDF) {
     event.respondWith(networkFirst(req));
     return;
   }
