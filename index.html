@@ -32,6 +32,7 @@
 <meta name="theme-color" content="#0b0e10">
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/helix.css">
 
 <script>
 /* Apply the saved theme before first paint so there is no color flash. */
@@ -250,19 +251,22 @@
     </div>
   </section>
 
-  <!-- ===== Tech marquee ===== -->
-  <div class="marquee" aria-hidden="true">
-    <div class="marquee__track">
-      <span>Node.js</span><span>PHP</span><span>MySQL</span><span>REST APIs</span><span>Authentication</span>
-      <span>JavaScript</span><span>HTML5</span><span>CSS3</span><span>Python</span><span>C++</span>
-      <span>Java</span><span>Arduino</span><span>Raspberry Pi</span><span>KiCad</span><span>Git</span>
-      <span>Linux</span><span>Power BI</span><span>SQL</span>
-      <span>Node.js</span><span>PHP</span><span>MySQL</span><span>REST APIs</span><span>Authentication</span>
-      <span>JavaScript</span><span>HTML5</span><span>CSS3</span><span>Python</span><span>C++</span>
-      <span>Java</span><span>Arduino</span><span>Raspberry Pi</span><span>KiCad</span><span>Git</span>
-      <span>Linux</span><span>Power BI</span><span>SQL</span>
+  <!-- ===== Tech stack: animated DNA helix (js/helix.js) ===== -->
+  <section class="section helix-section" aria-labelledby="stack-h">
+    <div class="container">
+      <div class="section-head">
+        <p class="kicker">The stack</p>
+        <h2 id="stack-h" class="mt-3">Software and hardware</h2>
+        <p class="lead">A Computer Engineer's toolkit — from REST APIs and databases to the frontend and the microcontrollers underneath.</p>
+      </div>
+      <div class="helix" id="helix" aria-hidden="true"></div>
+      <ul class="helix-sr">
+        <li>JavaScript</li><li>Python</li><li>PHP</li><li>Node.js</li><li>MySQL</li>
+        <li>HTML5</li><li>CSS3</li><li>C++</li><li>Git</li><li>Linux</li>
+        <li>Bash</li><li>Arduino</li><li>Raspberry Pi</li><li>KiCad</li>
+      </ul>
     </div>
-  </div>
+  </section>
 
   <!-- ===== API console =====
        Most portfolios demonstrate front-end work because that is what a web
@@ -463,5 +467,6 @@
 </button>
 
 <script src="js/app.js" defer></script>
+<script src="js/helix.js" defer></script>
 </body>
 </html>

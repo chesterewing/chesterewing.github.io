@@ -1,0 +1,80 @@
+/* DNA helix tech stack. Nodes and strands are positioned by js/helix.js each
+   frame; this file styles them. Node colours come from each node's --c. */
+.helix-section .section-head { margin-inline: auto; text-align: center; }
+.helix {
+  position: relative;
+  width: 100%;
+  max-width: 540px;
+  margin: var(--sp-7) auto 0;
+  padding-block: var(--sp-5);
+  overflow: visible;
+  --node: 52px;
+}
+
+/* The whole double helix leans on a diagonal — not upright, not flat. */
+.helix__scene {
+  position: relative;
+  width: 100%;
+  transform: rotate(-20deg);
+  transform-origin: center;
+}
+
+/* Woven backbone strands + rungs, behind the logo nodes. */
+.helix__strands {
+  position: absolute;
+  left: 0; top: 0;
+  width: 100%; height: 100%;
+  overflow: visible;
+  z-index: 1;
+}
+.helix__strand {
+  fill: none;
+  stroke: color-mix(in srgb, var(--accent) 60%, transparent);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.helix__rung {
+  stroke: color-mix(in srgb, var(--accent) 45%, transparent);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.helix__node {
+  position: absolute;
+  left: 0; top: 0;
+  width: var(--node); height: var(--node);
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 26%,
+      color-mix(in srgb, var(--c) 34%, #0b1413),
+      color-mix(in srgb, var(--c) 9%, #0b1413));
+  border: 1px solid color-mix(in srgb, var(--c) 50%, transparent);
+  box-shadow:
+    0 0 18px color-mix(in srgb, var(--c) 30%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+/* Brighter glow for nodes at the front of the twist (--v set per frame). */
+.helix__node::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  background: radial-gradient(circle,
+    color-mix(in srgb, var(--c) 55%, transparent), transparent 70%);
+  opacity: calc(var(--v, 0) * 0.9);
+  z-index: -1;
+}
+.helix__node svg { width: 56%; height: 56%; fill: currentColor; display: block; }
+
+.helix-sr {
+  position: absolute; width: 1px; height: 1px;
+  padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+@media (max-width: 520px) {
+  .helix { max-width: 320px; --node: 42px; }
+}
