@@ -537,10 +537,8 @@ blockquote {
   font-size: var(--step--1);
 }
 
-/* Showcase cards: a long pitch used to stretch one card far past the others.
-   Clamp the description to keep every card the same height, and make the whole
-   card a clickable link to the demo — the footer buttons stay clickable above
-   the stretched-link overlay. Full copy is still on the demo/quote. */
+/* Even-height cards: clamp the pitch, make the whole card a link to the
+   demo (footer buttons stay clickable above the stretched link). */
 #showcase-grid .card__body {
   display: -webkit-box;
   -webkit-box-orient: vertical;
