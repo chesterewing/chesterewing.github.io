@@ -1,6 +1,15 @@
 /* DNA helix tech stack. Nodes and strands are positioned by js/helix.js each
    frame; this file styles them. Node colours come from each node's --c. */
 .helix-section .section-head { margin-inline: auto; text-align: center; }
+
+/* Text on one side, helix on the other — fills the wide space on big screens. */
+.helix-layout { display: grid; gap: var(--sp-6); align-items: center; }
+@media (min-width: 920px) {
+  .helix-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: var(--sp-8); }
+  .helix-section .section-head { margin-inline: 0; text-align: left; max-width: 34ch; }
+  .helix { margin-block-start: 0 !important; }
+}
+
 .helix {
   position: relative;
   width: 100%;
@@ -69,14 +78,29 @@
 }
 .helix__node svg { width: 56%; height: 56%; fill: currentColor; display: block; }
 
-/* Brighter ring + glow for the logo you are pointing at. */
-.helix__node.hi {
-  border-color: color-mix(in srgb, var(--c) 85%, white);
+/* The hovered logo glides to the centre, zooms in and glows; everything else
+   fades back so the focus is unmistakable. */
+.helix__node.focus {
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.3s ease,
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
+  border-color: color-mix(in srgb, var(--c) 90%, white);
   box-shadow:
-    0 0 26px color-mix(in srgb, var(--c) 55%, transparent),
-    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    0 0 48px color-mix(in srgb, var(--c) 70%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
-.helix__node.hi::after { opacity: 1; }
+.helix__node.focus::after { opacity: 1; }
+.helix__scene.helix--focus .helix__node:not(.focus) {
+  opacity: 0.08 !important;
+  transition: opacity 0.3s ease;
+}
+.helix__scene.helix--focus .helix__strand,
+.helix__scene.helix--focus .helix__rung {
+  opacity: 0.1 !important;
+  transition: opacity 0.3s ease;
+}
 
 /* Name chip shown above the hovered logo (sits in the un-rotated .helix). */
 .helix__tip {

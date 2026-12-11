@@ -47,9 +47,9 @@ TECH.forEach(function (t, k) {
   nodes.push({ el: el, rung: Math.floor(k / 2), side: k % 2, name: t.n, color: t.c });
 });
 
-/* Hover a logo (or a legend pill) to see its name. The helix pauses while you
-   point at it so a moving target stays easy to read; the legend below always
-   lists everything, so touch devices see the names too. */
+/* Hover a logo (or a legend pill): the helix pauses, the rest dims, and that
+   logo glides to the centre and zooms in with its name. Leaving the helix
+   sends it back and resumes the spin. The legend is also the touch fallback. */
 var tip = document.createElement('div');
 tip.className = 'helix__tip';
 mount.appendChild(tip);
@@ -57,26 +57,54 @@ mount.appendChild(tip);
 var legend = document.createElement('ul');
 legend.className = 'helix-legend';
 
-function showTip(node) {
-  var r = node.el.getBoundingClientRect(), m = mount.getBoundingClientRect();
-  tip.textContent = node.name;
-  tip.style.setProperty('--c', node.color);
-  tip.style.left = (r.left - m.left + r.width / 2) + 'px';
-  tip.style.top = (r.top - m.top - 6) + 'px';
+var focusEl = null, resumeTimer = 0;
+
+function showTipCenter(n) {
+  var s = scene.getBoundingClientRect(), m = mount.getBoundingClientRect();
+  tip.textContent = n.name;
+  tip.style.setProperty('--c', n.color);
+  tip.style.left = (s.left - m.left + s.width / 2) + 'px';
+  tip.style.top = (s.top - m.top + s.height / 2 + nodeSize * 1.3) + 'px';
   tip.classList.add('on');
 }
 function hideTip() { tip.classList.remove('on'); }
-function hi(node, on) { node.el.classList.toggle('hi', on); if (on) showTip(node); else hideTip(); }
+
+function restore(el) {
+  if (el.dataset.base !== undefined) el.style.transform = el.dataset.base;
+  if (el.dataset.baseOp !== undefined) el.style.opacity = el.dataset.baseOp;
+}
+function focusNode(n) {
+  clearTimeout(resumeTimer);
+  if (focusEl && focusEl !== n.el) {
+    focusEl.classList.remove('focus');
+    restore(focusEl);
+    focusEl.style.zIndex = focusEl.dataset.baseZ || '';
+  }
+  focusEl = n.el;
+  n.el.dataset.base = n.el.style.transform;
+  n.el.dataset.baseOp = n.el.style.opacity;
+  n.el.dataset.baseZ = n.el.style.zIndex;
+  scene.classList.add('helix--focus');
+  n.el.classList.add('focus');
+  void n.el.offsetWidth; // let the transition start from the current spot
+  n.el.style.transform = 'translate(calc(' + cx.toFixed(1) + 'px - 50%), calc(' + centerY.toFixed(1) + 'px - 50%)) scale(2.2) rotate(' + COUNTER + 'deg)';
+  n.el.style.opacity = '1';
+  n.el.style.zIndex = '999';
+  showTipCenter(n);
+}
+function cleanupFocus() {
+  nodes.forEach(function (n) { n.el.classList.remove('focus'); n.el.style.zIndex = n.el.dataset.baseZ || ''; });
+  scene.classList.remove('helix--focus');
+  focusEl = null;
+}
 
 nodes.forEach(function (n) {
-  n.el.addEventListener('pointerenter', function () { hi(n, true); });
-  n.el.addEventListener('pointerleave', function () { hi(n, false); });
+  n.el.addEventListener('pointerenter', function () { focusNode(n); });
   var li = document.createElement('li');
   li.className = 'helix-legend__item';
   li.style.setProperty('--c', n.color);
   li.innerHTML = '<span class="helix-legend__dot"></span>' + n.name;
-  li.addEventListener('pointerenter', function () { hi(n, true); });
-  li.addEventListener('pointerleave', function () { hi(n, false); });
+  li.addEventListener('pointerenter', function () { focusNode(n); });
   legend.appendChild(li);
 });
 mount.appendChild(legend);
@@ -84,11 +112,12 @@ mount.appendChild(legend);
 var hovered = false;
 mount.addEventListener('pointerenter', function () { hovered = true; });
 mount.addEventListener('pointerleave', function () {
-  hovered = false; hideTip();
-  nodes.forEach(function (n) { n.el.classList.remove('hi'); });
+  hideTip();
+  if (focusEl) restore(focusEl);
+  resumeTimer = setTimeout(function () { cleanupFocus(); hovered = false; }, 440);
 });
 
-var cx = 0, R = 0, topY = 0, H = 0, nodeSize = 52;
+var cx = 0, R = 0, topY = 0, H = 0, nodeSize = 52, centerY = 0;
 function measure() {
   var w = mount.clientWidth || 600;
   nodeSize = w < 520 ? 42 : 52;
@@ -96,6 +125,7 @@ function measure() {
   cx = w / 2;
   topY = nodeSize / 2 + 14;
   H = topY + (rungsN - 1) * GAP + nodeSize / 2 + 14;
+  centerY = topY + (rungsN - 1) * GAP / 2;
   scene.style.height = H + 'px';
   svg.setAttribute('viewBox', '0 0 ' + w + ' ' + H);
   svg.setAttribute('width', w);
