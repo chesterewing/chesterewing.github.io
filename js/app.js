@@ -498,7 +498,7 @@
           ),
           s.category ? el('p', { class: 'card__sub', text: s.category }) : null,
           el('p', { class: 'card__body', text: s.description || '' }),
-          el('div', { class: 'chips' }, (s.tags || []).slice(0, 6).map((t) => el('span', { class: 'chip', text: t }))),
+          el('div', { class: 'chips' }, (s.tags || []).slice(0, 4).map((t) => el('span', { class: 'chip', text: t }))),
           el('div', { class: 'card__foot' },
             noDemo ? null : el('a', { class: 'link-arrow', href: demo }, 'Open demo'),
             s.buyUrl ? el('a', { class: (onRequest || liveDemo) ? 'btn btn--primary' : 'btn btn--ghost', href: s.buyUrl },

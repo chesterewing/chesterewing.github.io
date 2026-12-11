@@ -538,10 +538,13 @@ blockquote {
 #showcase-grid .card__body {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 5;
-  line-clamp: 5;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
   overflow: hidden;
 }
+/* Cap cards at a comfortable width so a wide screen gives ~4 columns, not
+   5-6 cramped ones. */
+#showcase-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); }
 #showcase-grid .card--link { cursor: pointer; }
 #showcase-grid .card--link .card__title a::after {
   content: '';
