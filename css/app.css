@@ -537,6 +537,27 @@ blockquote {
   font-size: var(--step--1);
 }
 
+/* Showcase cards: a long pitch used to stretch one card far past the others.
+   Clamp the description to keep every card the same height, and make the whole
+   card a clickable link to the demo — the footer buttons stay clickable above
+   the stretched-link overlay. Full copy is still on the demo/quote. */
+#showcase-grid .card__body {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  line-clamp: 5;
+  overflow: hidden;
+}
+#showcase-grid .card--link { cursor: pointer; }
+#showcase-grid .card--link .card__title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: var(--radius);
+}
+#showcase-grid .card--link .card__foot { position: relative; z-index: 2; }
+
 /* Numbered card — replaces the old .cec-service-num */
 .card__num {
   font-family: var(--font-mono);
