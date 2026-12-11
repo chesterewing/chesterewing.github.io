@@ -44,7 +44,48 @@ TECH.forEach(function (t, k) {
   el.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + t.d + '"/></svg>';
   el.title = t.n;
   scene.appendChild(el);
-  nodes.push({ el: el, rung: Math.floor(k / 2), side: k % 2 });
+  nodes.push({ el: el, rung: Math.floor(k / 2), side: k % 2, name: t.n, color: t.c });
+});
+
+/* Hover a logo (or a legend pill) to see its name. The helix pauses while you
+   point at it so a moving target stays easy to read; the legend below always
+   lists everything, so touch devices see the names too. */
+var tip = document.createElement('div');
+tip.className = 'helix__tip';
+mount.appendChild(tip);
+
+var legend = document.createElement('ul');
+legend.className = 'helix-legend';
+
+function showTip(node) {
+  var r = node.el.getBoundingClientRect(), m = mount.getBoundingClientRect();
+  tip.textContent = node.name;
+  tip.style.setProperty('--c', node.color);
+  tip.style.left = (r.left - m.left + r.width / 2) + 'px';
+  tip.style.top = (r.top - m.top - 6) + 'px';
+  tip.classList.add('on');
+}
+function hideTip() { tip.classList.remove('on'); }
+function hi(node, on) { node.el.classList.toggle('hi', on); if (on) showTip(node); else hideTip(); }
+
+nodes.forEach(function (n) {
+  n.el.addEventListener('pointerenter', function () { hi(n, true); });
+  n.el.addEventListener('pointerleave', function () { hi(n, false); });
+  var li = document.createElement('li');
+  li.className = 'helix-legend__item';
+  li.style.setProperty('--c', n.color);
+  li.innerHTML = '<span class="helix-legend__dot"></span>' + n.name;
+  li.addEventListener('pointerenter', function () { hi(n, true); });
+  li.addEventListener('pointerleave', function () { hi(n, false); });
+  legend.appendChild(li);
+});
+mount.appendChild(legend);
+
+var hovered = false;
+mount.addEventListener('pointerenter', function () { hovered = true; });
+mount.addEventListener('pointerleave', function () {
+  hovered = false; hideTip();
+  nodes.forEach(function (n) { n.el.classList.remove('hi'); });
 });
 
 var cx = 0, R = 0, topY = 0, H = 0, nodeSize = 52;
@@ -107,12 +148,12 @@ function render(phase) {
 
 if (reduce) { render(0.6); return; }
 
-var phase = 0.6, last = 0, running = false, raf = 0;
+var phase = 0.6, last = 0, running = false, raf = 0, drawn = false;
 function loop(t) {
   if (!last) last = t;
   var dt = Math.min(48, t - last); last = t;
-  phase += dt * 0.00055;
-  render(phase);
+  if (!hovered) { phase += dt * 0.00055; render(phase); drawn = true; }
+  else if (!drawn) { render(phase); drawn = true; }
   raf = requestAnimationFrame(loop);
 }
 function start() { if (!running) { running = true; last = 0; raf = requestAnimationFrame(loop); } }
