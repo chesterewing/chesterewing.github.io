@@ -88,13 +88,9 @@
   --radius-lg: 16px;
   --radius-pill: 999px;
 
-  /* Measure.
-     --width-page governs layout (grids, panels, cards) and is deliberately
-     wide, so a 1080p screen isn't mostly margin. --width-prose governs running
-     text and stays narrow on purpose: a paragraph stretched across 1900px is
-     genuinely hard to read, because the eye loses the start of the next line.
-     Wide layout, narrow text. */
-  --width-page:  1360px;
+  /* Wide layout, narrow text: --width-page sizes grids/panels so big screens
+     aren't mostly margin; --width-prose keeps running text readable. */
+  --width-page:  1600px;
   --width-prose: 68ch;
 
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
