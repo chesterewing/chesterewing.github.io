@@ -5,9 +5,13 @@
 /* Text on one side, helix on the other — fills the wide space on big screens. */
 .helix-layout { display: grid; gap: var(--sp-6); align-items: center; }
 @media (min-width: 920px) {
-  .helix-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: var(--sp-8); }
-  .helix-section .section-head { margin-inline: 0; text-align: left; max-width: 34ch; }
-  .helix { margin-block-start: 0 !important; }
+  .helix-layout {
+    grid-template-columns: minmax(0, 40ch) minmax(0, 520px);
+    justify-content: center;
+    gap: var(--sp-7);
+  }
+  .helix-section .section-head { margin-inline: 0; text-align: left; }
+  .helix { margin: 0 !important; }
 }
 
 .helix {
