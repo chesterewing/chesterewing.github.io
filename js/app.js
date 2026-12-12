@@ -542,14 +542,29 @@
         groups.get(k).push(t);
       });
 
-      /* Compact toolbelt: a pill per tool, grouped by category. The write-up
-         lives in a hover/focus tooltip so the wall of cards stays scannable. */
+      /* Compact toolbelt: a pill per tool, grouped by category. Each pill wears
+         its brand logo (monochrome so it works in both themes; a lettered
+         monogram stands in where no logo shipped) and the write-up lives in a
+         hover/focus tooltip, so the section stays scannable instead of a wall. */
+      const icoFor = (t) => {
+        const s = document.createElement('span');
+        if (t.icon && d.icons && d.icons[t.icon]) {
+          s.className = 'tool-pill__ico';
+          s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d.icons[t.icon] + '"/></svg>';
+        } else {
+          s.className = 'tool-pill__ico tool-pill__mono';
+          s.textContent = (t.title || '?').trim().charAt(0).toUpperCase();
+        }
+        return s;
+      };
+
       grid.replaceChildren(...Array.from(groups, ([cat, list]) =>
         el('div', { class: 'toolgroup full' },
           el('h3', { class: 'kicker toolgroup__label', text: cat }),
           el('ul', { class: 'toolbelt' }, list.map((t) =>
             el('li', {},
               el('a', { class: 'tool-pill', href: t.url, rel: 'noopener', target: '_blank' },
+                icoFor(t),
                 el('span', { class: 'tool-pill__name', text: t.title }),
                 t.free ? el('span', { class: 'tool-pill__free', title: 'Free', 'aria-label': 'Free' }) : null,
                 t.description ? el('span', { class: 'tool-pill__tip', role: 'tooltip', text: t.description }) : null
