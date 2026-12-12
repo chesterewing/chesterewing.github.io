@@ -542,19 +542,19 @@
         groups.get(k).push(t);
       });
 
+      /* Compact toolbelt: a pill per tool, grouped by category. The write-up
+         lives in a hover/focus tooltip so the wall of cards stays scannable. */
       grid.replaceChildren(...Array.from(groups, ([cat, list]) =>
-        el('div', { class: 'full' },
-          el('h3', { class: 'kicker', style: 'margin-bottom:1rem', text: cat }),
-          el('div', { class: 'grid grid--3' }, list.map((t) =>
-            el('article', { class: 'card card--link card--inset' },
-              el('div', { class: 'card__head' },
-                el('h4', {}, el('a', { href: t.url, rel: 'noopener', target: '_blank', text: t.title })),
-                t.free ? el('span', { class: 'badge badge--live', text: 'Free' }) : null),
-              el('p', { class: 'card__body', text: t.description || '' }),
-              el('div', { class: 'chips' }, (t.tags || []).slice(0, 3).map((x) =>
-                el('span', { class: 'chip', text: x })))
-            )))
-        )));
+        el('div', { class: 'toolgroup full' },
+          el('h3', { class: 'kicker toolgroup__label', text: cat }),
+          el('ul', { class: 'toolbelt' }, list.map((t) =>
+            el('li', {},
+              el('a', { class: 'tool-pill', href: t.url, rel: 'noopener', target: '_blank' },
+                el('span', { class: 'tool-pill__name', text: t.title }),
+                t.free ? el('span', { class: 'tool-pill__free', title: 'Free', 'aria-label': 'Free' }) : null,
+                t.description ? el('span', { class: 'tool-pill__tip', role: 'tooltip', text: t.description }) : null
+              )))
+          ))));
     }).catch(() => { grid.replaceChildren(el('p', { class: 'empty', text: 'Could not load tools.' })); });
   }
 

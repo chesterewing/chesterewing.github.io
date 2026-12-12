@@ -321,6 +321,51 @@ blockquote {
   .section-head--wide .lead { grid-column: 2; grid-row: 1 / 3; margin-top: 0; max-width: 54ch; }
 }
 
+/* Tools "toolbelt": compact pills grouped by category; the write-up shows in a
+   hover/focus tooltip so the section stays scannable instead of a card wall. */
+.toolgroup { margin-bottom: var(--sp-5); }
+.toolgroup:last-child { margin-bottom: 0; }
+.toolgroup__label { margin-bottom: 0.75rem; }
+.toolbelt { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.tool-pill {
+  position: relative;
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.42rem 0.85rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--bg-inset);
+  color: var(--text);
+  font-size: var(--step--1);
+  line-height: 1;
+  text-decoration: none;
+  transition: border-color 0.15s, background 0.15s, color 0.15s, transform 0.15s;
+}
+.tool-pill:hover, .tool-pill:focus-visible {
+  border-color: var(--accent-line);
+  background: var(--accent-wash);
+  color: var(--accent-hover);
+  transform: translateY(-1px);
+  outline: none;
+}
+.tool-pill__free { width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--accent); opacity: 0.85; flex: none; }
+.tool-pill__tip {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + 0.55rem); left: 50%;
+  transform: translateX(-50%);
+  width: max-content; max-width: 15rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+  color: var(--text-muted);
+  border: 1px solid var(--border-strong);
+  font-size: 0.78rem; line-height: 1.45; text-align: left; white-space: normal;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  z-index: 30;
+}
+.tool-pill:hover .tool-pill__tip,
+.tool-pill:focus-visible .tool-pill__tip { display: block; }
+
 .grid { display: grid; gap: var(--sp-5); }
 .grid--2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
 .grid--3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
