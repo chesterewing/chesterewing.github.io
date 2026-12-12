@@ -51,6 +51,14 @@
   stroke-width: 2;
   stroke-linecap: round;
 }
+/* Light theme: the accent strands wash out on a pale background, so darken. */
+:root[data-theme='light'] .helix__strand {
+  stroke: color-mix(in srgb, var(--accent) 92%, transparent);
+  stroke-width: 2.6;
+}
+:root[data-theme='light'] .helix__rung {
+  stroke: color-mix(in srgb, var(--accent) 72%, transparent);
+}
 
 .helix__node {
   position: absolute;

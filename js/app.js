@@ -1401,8 +1401,10 @@
 
           if (err.message === SW_STATE.UNCONTROLLED) {
             /* The common one, and not an error on the visitor's part: a hard
-               reload bypasses the worker by design. One normal reload fixes it. */
-            statusOut.textContent = 'page not controlled by the worker';
+               reload bypasses the worker by design. One normal reload fixes it.
+               Show it as a note (amber), not a red error. */
+            statusOut.dataset.state = 'warn';
+            statusOut.textContent = 'worker idle · reload to activate';
             resOut.replaceChildren(
               document.createTextNode(
                 'The worker is installed and running, but this page load bypassed it.\n' +
